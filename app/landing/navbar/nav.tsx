@@ -1,0 +1,90 @@
+"use client";
+
+import Link from "next/link";
+import Image from "next/image"; // ✅ fixed: was `image` (lowercase)
+import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
+
+export default function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return (
+    <header className={`sticky top-0 left-0 z-50 w-full transition-all duration-300 ${
+      scrolled
+        ? 'bg-white/80 backdrop-blur-lg border-b border-gray-200 shadow-sm'
+        : 'bg-white border-b border-transparent'
+    }`}>
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+
+        {/* Logo */}
+        <Link href="/" className="flex items-center group">
+          <Image
+            src="/logo_final.webp"  // ✅ fixed: was ./logo_final.webp
+            alt="KaamHubs Logo"
+            width={160}
+            height={44}
+            className="h-10 w-auto object-contain group-hover:opacity-90 transition-opacity"
+            priority
+          />
+        </Link>
+
+        {/* Desktop Actions */}
+        <div className="hidden md:flex items-center gap-4">
+          <Link
+            href="/login"
+            className="text-sm font-medium text-gray-700 hover:text-[#00273D] transition-colors"
+          >
+            Log In
+          </Link>
+          <Link
+            href="/signup"
+            className="rounded-xl bg-gradient-to-r from-[#00273D] to-[#00273D] px-6 py-2.5 text-sm font-semibold text-white hover:from-[#001D2E] hover:to-[#001D2E] shadow-md hover:shadow-lg hover:scale-105 transition-all duration-300"
+          >
+            Get Started
+          </Link>
+        </div>
+
+        {/* Mobile Menu Button */}
+        <button
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="md:hidden p-2 text-gray-700 hover:text-[#00273D] transition-colors"
+        >
+          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
+      </div>
+
+      {/* Mobile Menu */}
+      {mobileMenuOpen && (
+        <div className="md:hidden border-t border-gray-200 bg-white/95 backdrop-blur-lg">
+          <nav className="flex flex-col gap-4 p-6">
+            <div className="pt-4 border-t border-gray-200 flex flex-col gap-3">
+              <Link
+                href="/login"
+                className="text-center text-sm font-medium text-gray-700 hover:text-[#00273D] transition-colors"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Log In
+              </Link>
+              <Link
+                href="/signup"
+                className="text-center rounded-xl bg-gradient-to-r from-[#00273D] to-[#00273D] px-6 py-2.5 text-sm font-semibold text-white hover:from-[#001D2E] hover:to-[#001D2E] shadow-md transition-all duration-300"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Get Started
+              </Link>
+            </div>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}
